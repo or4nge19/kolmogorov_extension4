@@ -132,7 +132,14 @@ noncomputable def projectiveLimit (P : ∀ J : Finset ι, Measure (Π j : J, α 
       generateFrom_measurableCylinders.symm.le
      (projectiveFamilyContent_iUnion_le_sum hP)
 
-set_option backward.isDefEq.respectTransparency false in
+/-- The projective limit of `P` agrees with the projective family content on measurable
+cylinders. -/
+theorem projectiveLimit_eq_projectiveFamilyContent (hP : IsProjectiveMeasureFamily P)
+    {s : Set (Π i, α i)} (hs : s ∈ measurableCylinders α) :
+    projectiveLimit P hP s = projectiveFamilyContent hP s :=
+  AddContent.measure_eq _ isSetSemiring_measurableCylinders
+    generateFrom_measurableCylinders.symm (projectiveFamilyContent_iUnion_le_sum hP) hs
+
 /-- **Kolmogorov extension theorem**: for any projective measure family `P`, there exists a measure
 on `Π i, α i` which is the projective limit of `P`. That measure is given by
 `projectiveLimit P hP`, where `hP : IsProjectiveMeasureFamily P`.
@@ -141,13 +148,11 @@ theorem isProjectiveLimit_projectiveLimit (hP : IsProjectiveMeasureFamily P) :
     IsProjectiveLimit (projectiveLimit P hP) P := by
   intro J
   ext s hs
-  rw [Measure.map_apply _ hs]
-  swap; · exact J.measurable_restrict
+  rw [Measure.map_apply J.measurable_restrict hs]
   have h_mem : J.restrict ⁻¹' s ∈ measurableCylinders α :=
     (mem_measurableCylinders _).mpr ⟨J, s, hs, rfl⟩
-  rw [projectiveLimit, AddContent.measure_eq _ _ _ _ h_mem,
+  rw [projectiveLimit_eq_projectiveFamilyContent hP h_mem,
     projectiveFamilyContent_congr hP (_ ⁻¹' _) rfl hs]
-  exact generateFrom_measurableCylinders.symm
 
 instance isFiniteMeasure_projectiveLimit (hP : IsProjectiveMeasureFamily P) :
     IsFiniteMeasure (projectiveLimit P hP) :=
